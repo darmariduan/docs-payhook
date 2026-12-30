@@ -75,6 +75,8 @@
                     Penggunaan</span><span class="en">Install &amp; Usage</span></a>
             <a href="#konfigurasi" class="nav-link"><span class="id">Konfigurasi Webhook</span><span
                     class="en">Webhook Configuration</span></a>
+            <a href="#connect" class="nav-link"><span class="id">Hubungkan lewat QR</span><span
+                    class="en">Connect with QR</span></a>
             <a href="#aplikasi" class="nav-link"><span class="id">Aplikasi Didukung</span><span
                     class="en">Supported Apps</span></a>
             <a href="#fitur" class="nav-link"><span class="id">Fitur v1.11</span><span
@@ -446,6 +448,120 @@
                         menolak lalu lintas cleartext (HTTP biasa).</span>
                     <span class="en">Endpoints must use <strong>HTTPS</strong>. PayHook rejects
                         cleartext (plain HTTP) traffic.</span>
+                </div>
+            </section>
+
+            <!-- ============ PAYHOOK CONNECT ============ -->
+            <section class="doc" id="connect">
+                <h2><span class="id">Hubungkan lewat QR (v1.12)</span><span class="en">Connect with QR (v1.12)</span></h2>
+                <p class="lead">
+                    <span class="id">Sistem Anda menampilkan satu QR, PayHook memindainya, lalu webhook dan heartbeat terisi sendiri. Formatnya terbuka untuk semua developer. Isi manual tetap tersedia.</span>
+                    <span class="en">Your system shows one QR, PayHook scans it, and the webhook and heartbeat are filled in. The format is open to every developer. Manual setup is still available.</span>
+                </p>
+                <p>
+                    <span class="id">Di aplikasi: <strong>Webhook → Hubungkan lewat QR</strong>, lalu pindai QR atau tempel kodenya. PayHook menampilkan alamat tujuan dan baru menyimpan setelah pengguna menekan <strong>Hubungkan</strong>, kemudian mengirim satu webhook uji (<code>"is_test": true</code>).</span>
+                    <span class="en">In the app: <strong>Webhook → Connect with QR</strong>, then scan the QR or paste the code. PayHook shows the destination address and only saves it after the user taps <strong>Connect</strong>, then sends one test webhook (<code>"is_test": true</code>).</span>
+                </p>
+                <div class="code-block">
+                    <pre><code>{
+  "payhook_connect": 1,
+  "name": "Toko Saya",
+  "webhook": {
+    "url": "https://domain-anda.com/payhook/webhook",
+    "auth": "bearer",
+    "token": "TOKEN_ACAK",
+    "secret": "SECRET_ACAK"
+  },
+  "heartbeat": {
+    "url": "https://domain-anda.com/payhook/heartbeat"
+  }
+}</code></pre>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th><span class="id">Wajib</span><span class="en">Required</span></th>
+                                <th><span class="id">Keterangan</span><span class="en">Description</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>payhook_connect</code></td>
+                                <td><span class="id">Ya</span><span class="en">Yes</span></td>
+                                <td><span class="id">Versi format, selalu <code>1</code>.</span><span class="en">Format version, always <code>1</code>.</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>name</code></td>
+                                <td><span class="id">Tidak</span><span class="en">No</span></td>
+                                <td><span class="id">Nama yang tampil di aplikasi, maksimal 60 karakter. Kosong: memakai nama host.</span><span class="en">Name shown in the app, up to 60 characters. Empty: the host name is used.</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>webhook.url</code></td>
+                                <td><span class="id">Ya</span><span class="en">Yes</span></td>
+                                <td><span class="id">Harus <code>https://</code>, tanpa <code>user:password@</code> di alamatnya.</span><span class="en">Must be <code>https://</code>, without <code>user:password@</code> in the address.</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>webhook.auth</code></td>
+                                <td><span class="id">Tidak</span><span class="en">No</span></td>
+                                <td><span class="id"><code>bearer</code> (bawaan), <code>api_key</code>, <code>basic</code>, atau <code>none</code>.</span><span class="en"><code>bearer</code> (default), <code>api_key</code>, <code>basic</code>, or <code>none</code>.</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>webhook.token</code></td>
+                                <td><span class="id">Ya</span><span class="en">Yes</span> *</td>
+                                <td><span class="id">* Kecuali <code>auth</code> = <code>none</code>. Untuk <code>basic</code>: <code>username:password</code>. Hanya karakter ASCII.</span><span class="en">* Except when <code>auth</code> = <code>none</code>. For <code>basic</code>: <code>username:password</code>. ASCII characters only.</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>webhook.header</code></td>
+                                <td><span class="id">Tidak</span><span class="en">No</span></td>
+                                <td><span class="id">Nama header untuk <code>api_key</code>, bawaan <code>X-API-Key</code>.</span><span class="en">Header name for <code>api_key</code>, default <code>X-API-Key</code>.</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>webhook.secret</code></td>
+                                <td><span class="id">Tidak</span><span class="en">No</span></td>
+                                <td><span class="id">Secret HMAC, sangat disarankan. Lihat <a href="#signature">Signature</a>.</span><span class="en">HMAC secret, strongly recommended. See <a href="#signature">Signature</a>.</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>webhook.outgoing</code></td>
+                                <td><span class="id">Tidak</span><span class="en">No</span></td>
+                                <td><span class="id"><code>true</code> untuk juga meneruskan uang keluar.</span><span class="en"><code>true</code> to also forward outgoing money.</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>heartbeat.url</code></td>
+                                <td><span class="id">Tidak</span><span class="en">No</span></td>
+                                <td><span class="id">Alamat <a href="#heartbeat">heartbeat</a>, harus <code>https://</code>.</span><span class="en"><a href="#heartbeat">Heartbeat</a> address, must be <code>https://</code>.</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>heartbeat.token</code></td>
+                                <td><span class="id">Tidak</span><span class="en">No</span></td>
+                                <td><span class="id">Tanpa field ini memakai token webhook, hanya bila <code>auth</code> = <code>bearer</code>.</span><span class="en">Without it the webhook token is used, only when <code>auth</code> = <code>bearer</code>.</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>heartbeat.secret</code></td>
+                                <td><span class="id">Tidak</span><span class="en">No</span></td>
+                                <td><span class="id">Tanpa field ini memakai secret webhook.</span><span class="en">Without it the webhook secret is used.</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>heartbeat.interval</code></td>
+                                <td><span class="id">Tidak</span><span class="en">No</span></td>
+                                <td><span class="id">Jeda kirim dalam detik, bawaan <code>300</code>.</span><span class="en">Send interval in seconds, default <code>300</code>.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    <span class="id">Isi QR adalah teks JSON itu sendiri, maksimal 8.192 karakter, dan field yang tidak dikenal diabaikan. Bila alamat webhook sudah ada di aplikasi, token dan secret-nya diperbarui; nama, filter, dan aturannya tetap.</span>
+                    <span class="en">The QR contains the JSON text itself, up to 8,192 characters, and unknown fields are ignored. If the webhook address already exists in the app, its token and secret are updated; its name, filters, and rules stay the same.</span>
+                </p>
+                <p>
+                    <span class="id">Laravel: <code>php artisan payhook:connect</code> atau <code>PayHook::connectCode('Toko Saya')-&gt;toSvg()</code> dari <a href="#paket-laravel">paket Laravel</a> v1.2.</span>
+                    <span class="en">Laravel: <code>php artisan payhook:connect</code> or <code>PayHook::connectCode('My Shop')-&gt;toSvg()</code> from the <a href="#paket-laravel">Laravel package</a> v1.2.</span>
+                </p>
+                <div class="callout">
+                    <strong class="id">Keamanan</strong><strong class="en">Security</strong>
+                    <span class="id">QR ini memuat token dan secret. Tampilkan hanya kepada pemilik akun yang sudah login, sebaiknya sekali saat token dibuat, buat QR-nya di server atau browser Anda sendiri (bukan layanan QR pihak ketiga), dan jangan mencatatnya di log.</span>
+                    <span class="en">This QR holds the token and secret. Show it only to the signed-in account owner, ideally once when the token is created, draw it on your own server or in the browser (not with a third-party QR service), and keep it out of your logs.</span>
                 </div>
             </section>
 
@@ -1045,13 +1161,17 @@ X-Payhook-Signature: sha256=&lt;hmac&gt;   # jika HMAC diaktifkan / if HMAC enab
                     <strong class="id">Retry &amp; redirect</strong><strong class="en">Retry &amp;
                         redirect</strong>
                     <span class="id"><code>5xx</code>, <code>429</code>, dan gangguan jaringan dicoba
-                        ulang otomatis (backoff hingga 8 kali) dengan <code>event_id</code> yang sama.
+                        ulang otomatis sampai 24 jam (sejak v1.12; sebelumnya 8 kali) dengan <code>event_id</code>
+                        yang sama, dan langsung dikirim saat internet HP kembali. Webhook bisa datang
+                        terlambat: pakai <code>timestamp_ms</code> untuk waktu pembayarannya.
                         <code>4xx</code> lainnya dianggap gagal permanen. Sejak v1.8 PayHook
                         <strong>tidak mengikuti redirect</strong> (3xx) agar token tidak terkirim ke
                         host lain — gunakan URL final (mis. tanpa redirect http&rarr;https atau garis
                         miring).</span>
                     <span class="en"><code>5xx</code>, <code>429</code>, and network errors are retried
-                        automatically (backoff up to 8 times) with the same <code>event_id</code>. Other
+                        automatically for up to 24 hours (since v1.12; 8 times before) with the same
+                        <code>event_id</code>, and sent as soon as the phone is back online. Webhooks can
+                        arrive late: use <code>timestamp_ms</code> for the payment time. Other
                         <code>4xx</code> are permanent failures. Since v1.8 PayHook <strong>does not
                         follow redirects</strong> (3xx) so tokens never leak to another host — use the
                         final URL.</span>
